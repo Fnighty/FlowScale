@@ -202,8 +202,8 @@ LRESULT MainWindow::Handle(HWND h, UINT msg, WPARAM wp, LPARAM lp) {
     case WM_MOUSEMOVE: {
         const int x = short(LOWORD(lp)), y = short(HIWORD(lp));
         if (drag_) { SetSliderFromX(drag_, x); return 0; }
-        const int h = HitTest(x, y);
-        if (h != hover_) { hover_ = h; InvalidateRect(hwnd_, nullptr, FALSE); }
+        const int hit = HitTest(x, y);
+        if (hit != hover_) { hover_ = hit; InvalidateRect(hwnd_, nullptr, FALSE); }
         return 0;
     }
 
@@ -352,19 +352,19 @@ void MainWindow::DrawSlider(const RECT& tr, float t, bool hot) {
     if (fx > line.left + 2)
         FillRound({ tr.left, line.top, fx, line.bottom }, Dpf(2), hot ? pal::AccentH : pal::Accent);
     const float r = hot ? Dpf(7.5f) : Dpf(6.5f);
-    rt_->FillEllipse({ { float(fx), cy }, r, r }, Brush(pal::Text));
+    rt_->FillEllipse({ { float(fx), cy }, r, r }, Brush(pal::Text).Get());
 }
 
 void MainWindow::DrawSwitch(const RECT& sw, bool on, bool hot) {
     FillRound(sw, Dpf(10), on ? pal::Accent : (hot ? 0x46474F : pal::Track));
     const float cy = (sw.top + sw.bottom) / 2.f;
     const float cx = on ? sw.right - Dpf(10) : sw.left + Dpf(10);
-    rt_->FillEllipse({ { cx, cy }, Dpf(6.5f), Dpf(6.5f) }, Brush(pal::Text));
+    rt_->FillEllipse({ { cx, cy }, Dpf(6.5f), Dpf(6.5f) }, Brush(pal::Text).Get());
 }
 
 void MainWindow::HoverGlyphButton(const RECT& r, const wchar_t* glyph, bool hot) {
     if (hot) FillRound(r, Dpf(6), pal::Hover);
-    Txt(r, glyph, fLabel_, hot ? pal::Text : pal::Text2);
+    Txt(r, glyph, fLabel_.Get(), hot ? pal::Text : pal::Text2);
 }
 
 void MainWindow::DrawComboItem(const DRAWITEMSTRUCT* di) const {
@@ -488,17 +488,17 @@ void MainWindow::PaintSidebar() {
     GetClientRect(hwnd_, &crc);
     const int W = Dp(kSidebarW);
     FillRound({ 0, 0, W, crc.bottom }, 0, pal::Sidebar);
-    rt_->DrawLine({ float(W) + .5f, 0 }, { float(W) + .5f, float(crc.bottom) }, Brush(pal::Border), 1.f);
+    rt_->DrawLine({ float(W) + .5f, 0 }, { float(W) + .5f, float(crc.bottom) }, Brush(pal::Border).Get(), 1.f);
 
     // logo block
     const RECT logo{ Dp(24), Dp(20), Dp(24) + Dp(28), Dp(20) + Dp(28) };
     FillRound(logo, Dpf(8), pal::Accent);
-    Txt(logo, L"F", fButton_, pal::Text);
-    Txt({ Dp(24) + Dp(38), Dp(18), W - Dp(12), Dp(42) }, L"FlowScale", fTitle_, pal::Text);
-    Txt({ Dp(24) + Dp(38), Dp(44), W - Dp(12), Dp(60) }, L"v" FS_VERSION, fTiny_, pal::Text3);
+    Txt(logo, L"F", fButton_.Get(), pal::Text);
+    Txt({ Dp(24) + Dp(38), Dp(18), W - Dp(12), Dp(42) }, L"FlowScale", fTitle_.Get(), pal::Text);
+    Txt({ Dp(24) + Dp(38), Dp(44), W - Dp(12), Dp(60) }, L"v" FS_VERSION, fTiny_.Get(), pal::Text3);
 
     // profiles caption + add/delete
-    Txt({ Dp(24), Dp(88), geo_.minus.left, Dp(106) }, L"PROFILES", fTiny_, pal::Text3);
+    Txt({ Dp(24), Dp(88), geo_.minus.left, Dp(106) }, L"PROFILES", fTiny_.Get(), pal::Text3);
     HoverGlyphButton(geo_.plus, L"+", hover_ == HIT_PLUS);
     HoverGlyphButton(geo_.minus, L"\x2013", hover_ == HIT_MINUS);
 
@@ -510,25 +510,25 @@ void MainWindow::PaintSidebar() {
         if (sel)                         FillRound(r, Dpf(8), pal::Sel);
         else if (hover_ == HIT_PROFILE + int(i)) FillRound(r, Dpf(8), pal::Hover);
         Txt({ r.left + Dp(12), r.top, r.right - Dp(8), r.bottom },
-            profileNames_[i].c_str(), fLabel_, sel ? pal::Text : pal::Text2);
+            profileNames_[i].c_str(), fLabel_.Get(), sel ? pal::Text : pal::Text2);
     }
 
     // hotkeys legend
     const int by = crc.bottom - Dp(150);
     rt_->DrawLine({ float(Dp(20)), float(by - Dp(12)) },
-                  { float(W - Dp(20)), float(by - Dp(12)) }, Brush(pal::Border), 1.f);
+                  { float(W - Dp(20)), float(by - Dp(12)) }, Brush(pal::Border).Get(), 1.f);
     static const wchar_t* keys[] = {
         L"Ctrl+Alt+S   Start / Stop",
         L"Ctrl+Alt+G   Cycle frame gen",
         L"Ctrl+Alt+H   Toggle overlay",
     };
     for (int i = 0; i < 3; ++i)
-        Txt({ Dp(24), by + i * Dp(18), W - Dp(12), by + i * Dp(18) + Dp(16) }, keys[i], fTiny_, pal::Text3);
+        Txt({ Dp(24), by + i * Dp(18), W - Dp(12), by + i * Dp(18) + Dp(16) }, keys[i], fTiny_.Get(), pal::Text3);
 
     // shader folder row
     if (hover_ == HIT_SHADERS) FillRound(geo_.shaders, Dpf(8), pal::Hover);
     Txt({ geo_.shaders.left + Dp(12), geo_.shaders.top, geo_.shaders.right, geo_.shaders.bottom },
-        L"Open shader folder", fLabel_, pal::Text2);
+        L"Open shader folder", fLabel_.Get(), pal::Text2);
 }
 
 void MainWindow::PaintMain() {
@@ -539,8 +539,8 @@ void MainWindow::PaintMain() {
 
     // header: profile name + status
     const int ti = std::clamp(selProfile_, 0, int(profileNames_.size()) - 1);
-    Txt({ mx, Dp(22), mx + mw - Dp(160), Dp(46) }, profileNames_[ti].c_str(), fTitle_, pal::Text);
-    Txt({ mx, Dp(48), mx + mw - Dp(160), Dp(68) }, statusText_.c_str(), fSmall_, pal::Text2);
+    Txt({ mx, Dp(22), mx + mw - Dp(160), Dp(46) }, profileNames_[ti].c_str(), fTitle_.Get(), pal::Text);
+    Txt({ mx, Dp(48), mx + mw - Dp(160), Dp(68) }, statusText_.c_str(), fSmall_.Get(), pal::Text2);
 
     // accent SCALE / countdown / STOP button
     const bool hot = hover_ == HIT_SCALE;
@@ -548,23 +548,23 @@ void MainWindow::PaintMain() {
                                                  : (hot ? pal::AccentH : pal::Accent);
     FillRound(geo_.scaleBtn, Dpf(8), bg);
     if (countdown_ > 0) {
-        Txt(geo_.scaleBtn, std::to_wstring(countdown_).c_str(), fCount_, pal::Text);
+        Txt(geo_.scaleBtn, std::to_wstring(countdown_).c_str(), fCount_.Get(), pal::Text);
     } else if (running_) {
-        Txt(geo_.scaleBtn, L"STOP", fButton_, pal::Text);
+        Txt(geo_.scaleBtn, L"STOP", fButton_.Get(), pal::Text);
     } else {
-        Txt(geo_.scaleBtn, L"SCALE", fButton_, pal::Text);
+        Txt(geo_.scaleBtn, L"SCALE", fButton_.Get(), pal::Text);
     }
 
     auto panel = [&](int y, int h, const wchar_t* title) {
         const RECT r{ mx, y, mx + mw, y + h };
         FillRound(r, Dpf(lay::PanelRad), pal::Panel);
         rt_->DrawRoundedRectangle({ RF(r), Dpf(lay::PanelRad), Dpf(lay::PanelRad) },
-                                  Brush(pal::Border), 1.f);
+                                  Brush(pal::Border).Get(), 1.f);
         Txt({ mx + Dp(lay::PanelPad), y + Dp(12), mx + mw - Dp(lay::PanelPad), y + Dp(30) },
-            title, fSection_, pal::Text);
+            title, fSection_.Get(), pal::Text);
     };
     auto caption = [&](int x, int y, int w, const wchar_t* s) {
-        Txt({ x, y, x + w, y + Dp(16) }, s, fTiny_, pal::Text3);
+        Txt({ x, y, x + w, y + Dp(16) }, s, fTiny_.Get(), pal::Text3);
     };
 
     int y = Dp(lay::FirstPanelY);
@@ -574,7 +574,7 @@ void MainWindow::PaintMain() {
     {
         const bool hotR = hover_ == HIT_REFRESH;
         FillRound(geo_.refresh, Dpf(6), hotR ? pal::Hover : pal::PanelIn);
-        Txt(geo_.refresh, L"REFRESH", fTiny_, hotR ? pal::Text : pal::Text2);
+        Txt(geo_.refresh, L"REFRESH", fTiny_.Get(), hotR ? pal::Text : pal::Text2);
     }
     y += Dp(lay::TargetH + lay::Gap);
 
@@ -586,12 +586,12 @@ void MainWindow::PaintMain() {
         wchar_t v[32];
         swprintf_s(v, L"%.2f\x00D7", double(ui_.scaleFactor));
         caption(mx + Dp(lay::PanelPad), p + Dp(84), mw / 2, L"Scale factor");
-        Txt({ geo_.slScale.left, p + Dp(84), geo_.slScale.right, p + Dp(100) }, v, fValue_, pal::Text2);
+        Txt({ geo_.slScale.left, p + Dp(84), geo_.slScale.right, p + Dp(100) }, v, fValue_.Get(), pal::Text2);
         DrawSlider(geo_.slScale, MapRange(ui_.scaleFactor, 0.25f, 4.0f), hover_ == HIT_SL_SCALE || drag_ == HIT_SL_SCALE);
 
         swprintf_s(v, L"%d%%", int(ui_.casAmount * 100.f + 0.5f));
         caption(mx + Dp(lay::PanelPad), p + Dp(132), mw / 2, L"Sharpen before scale (CAS)");
-        Txt({ geo_.slCas.left, p + Dp(132), geo_.slCas.right, p + Dp(148) }, v, fValue_, pal::Text2);
+        Txt({ geo_.slCas.left, p + Dp(132), geo_.slCas.right, p + Dp(148) }, v, fValue_.Get(), pal::Text2);
         DrawSlider(geo_.slCas, ui_.casAmount, hover_ == HIT_SL_CAS || drag_ == HIT_SL_CAS);
     }
     y += Dp(lay::ScaleH + lay::Gap);
@@ -607,19 +607,19 @@ void MainWindow::PaintMain() {
         wchar_t v[32];
         swprintf_s(v, L"%d%%", int(ui_.rcasAmount * 100.f + 0.5f));
         caption(mx + Dp(lay::PanelPad), p + Dp(84), mw / 2, L"Sharpen after FG (RCAS)");
-        Txt({ geo_.slRcas.left, p + Dp(84), geo_.slRcas.right, p + Dp(100) }, v, fValue_, pal::Text2);
+        Txt({ geo_.slRcas.left, p + Dp(84), geo_.slRcas.right, p + Dp(100) }, v, fValue_.Get(), pal::Text2);
         DrawSlider(geo_.slRcas, ui_.rcasAmount, hover_ == HIT_SL_RCAS || drag_ == HIT_SL_RCAS);
 
         swprintf_s(v, L"%d%%", int(ui_.artifactSuppression * 100.f + 0.5f));
         caption(mx + Dp(lay::PanelPad), p + Dp(132), mw / 2, L"Artifact suppression");
-        Txt({ geo_.slArt.left, p + Dp(132), geo_.slArt.right, p + Dp(148) }, v, fValue_, pal::Text2);
+        Txt({ geo_.slArt.left, p + Dp(132), geo_.slArt.right, p + Dp(148) }, v, fValue_.Get(), pal::Text2);
         DrawSlider(geo_.slArt, ui_.artifactSuppression, hover_ == HIT_SL_ART || drag_ == HIT_SL_ART);
 
         Txt({ mx + Dp(lay::PanelPad), p + Dp(182), geo_.swPred.left - Dp(8), p + Dp(204) },
-            L"Predictive motion", fLabel_, pal::Text2);
+            L"Predictive motion", fLabel_.Get(), pal::Text2);
         DrawSwitch(geo_.swPred, ui_.predictive, hover_ == HIT_SW_PRED);
         Txt({ mx + mw / 2 + Dp(12), p + Dp(182), geo_.swHdr.left - Dp(8), p + Dp(204) },
-            L"HDR float pipeline", fLabel_, pal::Text2);
+            L"HDR float pipeline", fLabel_.Get(), pal::Text2);
         DrawSwitch(geo_.swHdr, ui_.hdrPass, hover_ == HIT_SW_HDR);
     }
     y += Dp(lay::FgH + lay::Gap);
@@ -629,7 +629,7 @@ void MainWindow::PaintMain() {
     {
         const int p = y;
         Txt({ mx + Dp(lay::PanelPad), p + Dp(34), geo_.swHud.left - Dp(10), p + Dp(58) },
-            L"Show FPS overlay \x00B7 BASE + GENERATED", fLabel_, pal::Text2);
+            L"Show FPS overlay \x00B7 BASE + GENERATED", fLabel_.Get(), pal::Text2);
         DrawSwitch(geo_.swHud, ui_.showHud, hover_ == HIT_SW_HUD);
         caption(mx + Dp(lay::PanelPad), p + Dp(70), mw - Dp(120), L"FPS cap (0 = display refresh)");
     }
