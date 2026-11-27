@@ -233,11 +233,11 @@ void Engine::PresentLoop(std::stop_token st) {
 
         if (s.showHud) {
             HudState hud = stats.Snapshot();
-            hud.algoLabel  = Settings::AlgoName(s.algo);
-            hud.fgLabel    = Settings::FgModeName(s.fgMode);
-            presenter_.Present(frame, true, &hud);
+            hud.algoLabel = Settings::AlgoName(s.algo);
+            hud.fgLabel = Settings::FgModeName(s.fgMode);
+            presenter_.Present(finalTex_.Get(), true, &hud);
         } else {
-            presenter_.Present(frame, true, nullptr);
+            presenter_.Present(finalTex_.Get(), true, nullptr);
         }
 
         // --- ~1 Hz stats update ---------------------------------------------
